@@ -6,7 +6,7 @@ import { useQuery, useQueryCache } from '@pinia/colada'
 import { refThrottled } from '@vueuse/core'
 import { computed, onScopeDispose, shallowRef, watch } from 'vue'
 
-import { api, openRunStream } from '../api'
+import { api, isStaticReport, openRunStream } from '../api'
 import { RUNS_KEY } from './useCatalog'
 
 /** State of the live connection of a run view. */
@@ -111,7 +111,7 @@ export function useRunLive(runKey: Ref<string>) {
     receivedAt.value = Date.now()
     if (source != null || connection.value !== 'closed')
       return
-    if (value.state === 'running' || value.state === 'stale')
+    if (!isStaticReport && (value.state === 'running' || value.state === 'stale'))
       connect(value.seq)
     else
       connection.value = 'ended'

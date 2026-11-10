@@ -49,6 +49,30 @@ Event lines have `schemaVersion: 3` and case records have `schemaVersion: 2`. Ve
 Artifacts may contain case inputs and outputs, error messages, custom metrics, model or benchmark identifiers, and other event payloads. Store them under an appropriate retention policy, restrict access, and remove or redact fields that should not leave the evaluation environment.
 :::
 
+## Share a static report website
+
+Install the optional `@vieval/ui` package, then export the recorded reports:
+
+```bash
+vieval report export .vieval/reports --output report-site
+```
+
+Deploy `report-site` to an HTTP static host. Readers can browse the existing viewer, scores, charts, case links,
+recorded inputs/outputs, grader rationale, and copied artifacts without installing Vieval or running evaluations.
+Relative assets and hash navigation support a project subdirectory. Opening `index.html` through `file://` is not supported.
+
+The export freezes supported finished runs. Repeat `--run <runKey>` to select exact runs. Running, stale, and
+unsupported reports are skipped by default and rejected when explicitly selected. The output directory must be new
+and must not overlap the sources. Publish only after export succeeds; `report.json` is written last.
+
+Run artifacts are included by default. Use `--include-evidence` to copy linked external evidence, and
+`--evidence-root <directory>` to allow an additional source directory. The manifest records omitted and unavailable
+files. HTML/SVG artifacts become binary previews and `.bin` downloads because static hosts do not provide the
+viewer server's sandbox headers. JSONL previews read the copied file in the browser. Live updates are disabled.
+
+Review the report content and `report.json` before publishing. Export retains recorded data, does not discover
+credentials, and does not upload anything. Keep the original report bundle for reproduction and third-party attribution.
+
 ## Read the headline
 
 The headline of each project and of the run is resolved once, when the run ends, and written into `run-summary.json` as `{ headline, completion }`. The CLI, the viewer, and `vieval report` read it instead of deriving it again:

@@ -50,7 +50,40 @@ vieval viewer reports-a reports-b --evidence-root /data/episodes --stale-after 3
 | `--evidence-root <dir>` | — | Extra directory that `*.evidence` metric paths may point into (repeatable). The `.vieval` directory above each report root is always allowed. |
 | `--stale-after <min>` | `60` | A run without an end event whose last event is older is shown as `stale`. |
 
-## Programmatic use
+## Export a report website
+
+```sh
+vieval report export .vieval/reports --output report-site
+vieval report export .vieval/reports --run run-example --output report-site
+```
+
+Upload the output directory to an HTTP static host. The existing viewer, charts, case links, score rationale,
+recorded inputs/outputs, and run artifacts work without a Vieval server or recipient installation. Hash navigation
+and relative assets support hosting under a subdirectory. Open the site over HTTP; double-clicking `index.html`
+through `file://` is not supported.
+
+By default, export includes every supported finished run in the report roots. Repeat `--run` to freeze an explicit
+selection. Live/stale runs are skipped by default and rejected when explicitly selected. The destination must not
+exist and must not overlap the source directories. A failed export can leave a partial directory; publish only an
+export that completed successfully and contains `report.json`.
+
+Run artifacts are copied through the same path checks as the viewer. Linked external evidence requires
+`--include-evidence`; add `--evidence-root <directory>` for evidence outside the default allowed roots. The
+`report.json` manifest records selected runs, creation time, copied file sizes, and omitted or unavailable files.
+Data and file names contain SHA256 hashes. Raw copied bytes are unchanged. HTML, SVG, and other active documents
+are served as `.bin` downloads; HTML/SVG use the binary preview because a static host cannot guarantee the viewer
+server's sandbox headers. JSONL paging reads the copied file in the browser. Live streams and catalog polling are
+disabled, and comparison choices use the same scoring and grouping functions as the server.
+
+Exports contain the recorded report data, including inputs, outputs, and events. Review that content and the
+omission inventory before publishing. Export does not run evaluations, call model providers, discover credentials,
+or upload anything. Keep the original report bundle for reproduction and retain third-party attribution.
+
+Use `exportReport` from `@vieval/ui` to generate the same directory programmatically. It accepts `reportRoots`,
+`output`, optional `runKeys`, `includeEvidence`, `evidenceRoots`, and an optional built `clientDirectory`, and returns
+the output path, exact run keys, and omission count.
+
+## Start a viewer programmatically
 
 ```ts
 import { startViewer } from '@vieval/ui'

@@ -453,6 +453,7 @@ vieval run --task zh --case 'case #1*'
 vieval run [--config <path>] [--workspace <id>] [--project <name>] [--task <name>] [--case <name>] [--json] [--report-out <path> | --no-report]
 vieval run --with-viewer [--port <port>] [--host <host>] [--open]
 vieval viewer [reportRoot...] [--port <port>] [--host <host>] [--open] [--evidence-root <dir>] [--stale-after <min>]
+vieval report export [reportRoot...] --output <directory> [--run <runKey>] [--include-evidence] [--evidence-root <dir>]
 vieval report analyze <report-directory>
 vieval report index <report-directory> [--output <path>] [--format table|json|jsonl]
 vieval report cases <report-directory> [--where <key=value>] [--group-by <key>] [--format table|json|jsonl]

@@ -8,11 +8,13 @@ export default {
   },
   close: 'Close',
   empty: 'Nothing here yet',
+  exportDetails: 'Export details',
   loading: 'Loading…',
   notFound: 'Not found',
   open: 'Open',
   requestFailed: 'Request failed',
   requestFailedStatus: 'Request failed ({status})',
   retry: 'Retry',
+  savedReport: 'Saved report · Read only',
   serverUnreachable: 'Viewer server unreachable',
 }

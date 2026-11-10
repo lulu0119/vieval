@@ -20,12 +20,14 @@ import ProjectPage from './pages/ProjectPage.vue'
 import RunPage from './pages/RunPage.vue'
 import TaskPage from './pages/TaskPage.vue'
 
-import { api } from './api'
+import { api, isStaticReport } from './api'
 import { useLocale } from './composables/useLocale'
 import { FAVICON_KEYS } from './composables/useStatusFavicon'
 import { currentRoute, href } from './router'
 
 const { t } = useI18n()
+/** Public asset relative to the report's hosting directory; Vite must not resolve it as a component import. */
+const logoUrl = new URL('./vieval-logo.svg', document.baseURI).href
 // Applies the saved language from the start, before the Preferences popover is opened.
 const { locale } = useLocale()
 
@@ -77,7 +79,7 @@ watch(pageKey, () => main.value?.scrollTo({ top: 0 }))
 useHead({
   htmlAttrs: { lang: locale },
   link: [
-    { href: './vieval-logo.svg', key: FAVICON_KEYS.svg, rel: 'icon', type: 'image/svg+xml' },
+    { href: logoUrl, key: FAVICON_KEYS.svg, rel: 'icon', type: 'image/svg+xml' },
     { href: './favicon-96x96.png', key: FAVICON_KEYS.png, rel: 'icon', sizes: '96x96', type: 'image/png' },
   ],
   titleTemplate: title => (title ? `${title} · Vieval` : 'Vieval'),
@@ -96,7 +98,7 @@ watch(route, () => (drawerOpen.value = false))
       <header :class="['md:hidden shrink-0 flex items-center gap-1 px-2 h-12 pt-[env(safe-area-inset-top)] box-content', 'border-b border-neutral-200/50 dark:border-neutral-800/50 bg-white/90 dark:bg-neutral-950/90 backdrop-blur']">
         <IconButton icon="i-mingcute-menu-line" :label="t('navigation.projectsAndRuns')" @click="drawerOpen = true" />
         <a :href="href({ name: 'scope' })" :class="['flex items-center gap-2 px-1 font-semibold']">
-          <img src="/vieval-logo.svg" alt="" width="20" height="20" :class="['size-5']">
+          <img :src="logoUrl" alt="" width="20" height="20" :class="['size-5']">
           Vieval
         </a>
         <div :class="['ml-auto flex items-center gap-0.5']">
@@ -129,7 +131,7 @@ watch(route, () => (drawerOpen.value = false))
       <aside :class="['max-md:hidden w-72 shrink-0 flex flex-col border-r border-neutral-200/50 dark:border-neutral-800/50 bg-white dark:bg-neutral-950']">
         <div :class="['flex items-center gap-2 px-3 h-11 border-b border-neutral-200/50 dark:border-neutral-800/50']">
           <a :href="href({ name: 'scope' })" :class="['flex items-center gap-2 font-semibold']">
-            <img src="/vieval-logo.svg" alt="" width="20" height="20" :class="['size-5']">
+            <img :src="logoUrl" alt="" width="20" height="20" :class="['size-5']">
             Vieval
           </a>
           <div :class="['ml-auto flex items-center gap-0.5']">
@@ -143,6 +145,10 @@ watch(route, () => (drawerOpen.value = false))
         </div>
       </aside>
       <main ref="main" :class="['relative flex-1 min-w-0 min-h-0 overflow-auto px-3 py-3 md:px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))]']">
+        <div v-if="isStaticReport" role="note" :class="['flex items-center justify-between gap-3 mb-3 px-3 py-2 rounded-lg', 'bg-neutral-100 dark:bg-neutral-900 text-sm muted']">
+          <span>{{ t('common.savedReport') }}</span>
+          <a href="./report.json" target="_blank" rel="noopener" :class="['underline underline-offset-2']">{{ t('common.exportDetails') }}</a>
+        </div>
         <template v-if="route.name === 'scope'">
           <HomePage v-if="route.project == null || route.workspace == null" :workspace="route.workspace" />
           <ProjectPage v-else-if="route.experiment == null" :key="`${route.workspace}/${route.project}`" :project="route.project" :tab="route.tab" :workspace="route.workspace" />

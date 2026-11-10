@@ -23,17 +23,19 @@ import type {
   TreeResponse,
 } from '../../src/shared/contract'
 
+import { ApiError } from './apiError'
+import { createStaticReportReader } from './staticReport'
+
 /**
  * Error of one viewer API request.
  *
  * `status` is the HTTP status, or `0` when the server could not be reached at all.
  */
-export class ApiError extends Error {
-  constructor(readonly status: number, message: string) {
-    super(message)
-    this.name = 'ApiError'
-  }
-}
+export { ApiError } from './apiError'
+
+/** Whether this viewer reads a frozen website instead of a running server. */
+export const isStaticReport = document.querySelector('meta[name="vieval-report"][content="static"]') != null
+const staticReport = isStaticReport ? createStaticReportReader(new URL('./', document.baseURI)) : undefined
 
 /** Base of every API route; the UI is served by the same server, so it is relative to the page. */
 const base = new URL('api/', document.baseURI)
@@ -42,6 +44,8 @@ const base = new URL('api/', document.baseURI)
 export interface CaseRef { caseId: string, taskId: string }
 
 async function get<T>(path: string, query?: Record<string, number | string | undefined>, init?: RequestInit): Promise<T> {
+  if (staticReport != null)
+    return staticReport.read<T>(path, query)
   let response: Response
   try {
     response = await fetch(url(path, query), init)
@@ -126,6 +130,8 @@ export function imagePreview(location: FileLocation): Promise<ImagePreview> {
 
 /** Reads `limit` complete lines of a JSONL file from line `offset`. */
 export function jsonlPage(location: FileLocation, offset: number, limit: number): Promise<JsonlPage> {
+  if (staticReport != null)
+    return staticReport.jsonl(location.runKey, location.path, location.linkId, offset, limit)
   const route = location.linkId == null
     ? runPath(location.runKey, '/artifacts/jsonl')
     : runPath(location.runKey, `/evidence/${encodeURIComponent(location.linkId)}/jsonl`)
@@ -139,6 +145,8 @@ export function openRunStream(runKey: string, after: number): EventSource {
 
 /** URL of the file's bytes; `download` adds `Content-Disposition: attachment`. */
 export function rawUrl(location: FileLocation, download = false): string {
+  if (staticReport != null)
+    return staticReport.rawUrl(location.runKey, location.path, location.linkId)
   const route = location.linkId == null
     ? runPath(location.runKey, '/artifacts/raw')
     : runPath(location.runKey, `/evidence/${encodeURIComponent(location.linkId)}/raw`)
@@ -165,9 +173,11 @@ export async function readText(location: FileLocation, maxBytes: number): Promis
     const body = await response.json().catch(() => undefined) as undefined | { message?: string }
     throw new ApiError(response.status, body?.message ?? `${response.status} ${response.statusText}`)
   }
-  const text = await response.text()
+  // Some static hosts ignore Range. Bound the preview even when the host answers with the whole file.
+  const bytes = new Uint8Array(await response.arrayBuffer())
+  const text = new TextDecoder().decode(bytes.subarray(0, maxBytes))
   // `Content-Range: bytes 0-1023/52341` carries the full size of a partial response.
   const total = Number(response.headers.get('content-range')?.split('/')[1] ?? Number.NaN)
-  const size = Number.isFinite(total) ? total : text.length
-  return { text, total: size, truncated: response.status === 206 && size > maxBytes }
+  const size = Number.isFinite(total) ? total : bytes.length
+  return { text, total: size, truncated: size > maxBytes }
 }

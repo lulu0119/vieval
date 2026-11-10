@@ -21,6 +21,32 @@ export const DEFAULT_VIEWER_PORT = 51204
  */
 export const DEFAULT_VIEWER_HOST = '127.0.0.1'
 
+/** Selection and destination of a frozen, statically hosted report website. */
+export interface ExportReportOptions {
+  /** Built frontend directory, primarily for embedders. @default The viewer's bundled client */
+  clientDirectory?: string
+  /** Additional roots allowed for linked evidence. @default [] */
+  evidenceRoots?: string[]
+  /** Copy linked external evidence as well as run artifacts. @default false */
+  includeEvidence?: boolean
+  /** New destination directory; existing directories are never overwritten. */
+  output: string
+  /** Report roots containing the source runs. */
+  reportRoots: string[]
+  /** Exact run keys to publish. @default All supported finished reports in the roots */
+  runKeys?: string[]
+}
+
+/** Inventory returned after a portable website was written successfully. */
+export interface ExportReportResult {
+  /** Number of linked files omitted or unavailable in this publication. */
+  omittedFiles: number
+  /** Absolute path to the website directory. */
+  output: string
+  /** Exact run keys frozen into the publication. */
+  runKeys: string[]
+}
+
 /**
  * What an external host receives once a run's event bus exists, before the first event is emitted.
  */
@@ -135,6 +161,8 @@ export interface ViewerHost {
  * Module shape `@vieval/ui` must export.
  */
 export interface ViewerModule {
+  /** Optional website exporter; available in viewer versions that support portable reports. */
+  exportReport?: (options: ExportReportOptions) => Promise<ExportReportResult>
   startViewer: (options: StartViewerOptions) => Promise<ViewerHost>
 }
 

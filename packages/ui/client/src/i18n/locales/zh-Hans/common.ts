@@ -9,11 +9,13 @@ export default {
   },
   close: '关闭',
   empty: '暂无内容',
+  exportDetails: '导出详情',
   loading: '加载中…',
   notFound: '未找到',
   open: '打开',
   requestFailed: '请求失败',
   requestFailedStatus: '请求失败（{status}）',
   retry: '重试',
+  savedReport: '已保存的报告 · 只读',
   serverUnreachable: '无法连接查看器服务',
 } satisfies typeof en
